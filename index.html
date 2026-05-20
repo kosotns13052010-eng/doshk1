@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр по возрастной психологии</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#F0F4F8;--card:#FFFFFF;--primary:#4A6CF7;--primary-light:#6B8AFF;
+    --heading:#1E3A5F;--text:#374151;--text-muted:#6B7280;
+    --success:#10B981;--success-light:#D1FAE5;--success-dark:#065F46;
+    --error:#EF4444;--error-light:#FEE2E2;--error-dark:#991B1B;
+    --warning:#F59E0B;--border:#E5E7EB;
+    --radius:20px;--radius-sm:14px;
+    --shadow:0 4px 24px rgba(30,58,95,0.08);--shadow-lg:0 12px 48px rgba(30,58,95,0.12);
+    --transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;min-height:100vh;overflow-x:hidden}
+  .bg-decor{position:fixed;pointer-events:none;z-index:-1}
+  .bg-decor-1{width:600px;height:600px;background:radial-gradient(circle,rgba(74,108,247,0.08) 0%,transparent 70%);top:-200px;right:-200px;border-radius:50%}
+  .bg-decor-2{width:500px;height:500px;background:radial-gradient(circle,rgba(16,185,129,0.06) 0%,transparent 70%);bottom:-150px;left:-150px;border-radius:50%}
+  .bg-decor-3{width:300px;height:300px;background:radial-gradient(circle,rgba(245,158,11,0.05) 0%,transparent 70%);top:40%;left:60%;border-radius:50%}
+  .container{max-width:860px;margin:0 auto;padding:28px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
+  .page{display:none;flex-direction:column;opacity:0;transform:translateY(24px);transition:opacity 0.5s ease,transform 0.5s ease}
+  .page.active{display:flex}
+  .page.visible{opacity:1;transform:translateY(0)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 36px;font-family:'Inter',sans-serif;font-size:1rem;font-weight:600;border:none;border-radius:50px;cursor:pointer;transition:var(--transition);text-decoration:none;position:relative;overflow:hidden}
+  .btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);opacity:0;transition:opacity 0.3s}
+  .btn:hover::before{opacity:1}
+  .btn:active{transform:scale(0.97)!important}
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 20px rgba(74,108,247,0.35)}
+  .btn-primary:hover{box-shadow:0 8px 32px rgba(74,108,247,0.45);transform:translateY(-2px)}
+  .btn-success{background:linear-gradient(135deg,var(--success),#34D399);color:#fff;box-shadow:0 4px 20px rgba(16,185,129,0.35)}
+  .btn-success:hover{box-shadow:0 8px 32px rgba(16,185,129,0.45);transform:translateY(-2px)}
+  .btn-retry{background:linear-gradient(135deg,var(--error),#F87171);color:#fff;box-shadow:0 4px 20px rgba(239,68,68,0.3)}
+  .btn-retry:hover{box-shadow:0 8px 32px rgba(239,68,68,0.4);transform:translateY(-2px)}
+  .btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+  .btn-outline:hover{background:var(--primary);color:#fff;transform:translateY(-2px);box-shadow:0 4px 20px rgba(74,108,247,0.3)}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+  .title-page{justify-content:center;align-items:center;text-align:center;padding:40px 0 60px;gap:32px;flex:1}
+  .title-emblem{width:110px;height:110px;background:linear-gradient(135deg,var(--primary),#818CF8,#6366F1);border-radius:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(74,108,247,0.3);animation:float 3s ease-in-out infinite;position:relative}
+  .title-emblem::after{content:'';position:absolute;inset:-4px;border-radius:36px;background:linear-gradient(135deg,var(--primary),#818CF8);opacity:0.2;filter:blur(12px);z-index:-1}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  .title-emblem svg{width:52px;height:52px;fill:#fff}
+  .title-page h1{font-family:'Nunito',sans-serif;font-size:clamp(1.4rem,3.8vw,2rem);font-weight:900;line-height:1.35;max-width:680px;background:linear-gradient(135deg,var(--heading),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .title-subtitle{font-size:1.1rem;color:var(--primary);font-weight:600;margin-top:-12px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;background:var(--card);border-radius:50px;box-shadow:var(--shadow);border:1px solid var(--border);font-size:0.9rem;font-weight:500;color:var(--text)}
+  .badge strong{color:var(--heading)}
+  .badge-icon{width:24px;height:24px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .badge-icon svg{width:14px;height:14px;fill:#fff}
+
+  .welcome-page{justify-content:center;align-items:center;padding:30px 0;gap:28px;flex:1}
+  .welcome-card{background:var(--card);border-radius:var(--radius);padding:44px 40px;box-shadow:var(--shadow-lg);max-width:720px;width:100%;border:1px solid var(--border);position:relative;overflow:hidden}
+  .welcome-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--primary),var(--success),var(--warning),var(--error),var(--primary));background-size:200% 100%;animation:gradientMove 4s linear infinite}
+  @keyframes gradientMove{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  .welcome-card h2{font-family:'Nunito',sans-serif;font-size:1.45rem;font-weight:800;color:var(--heading);margin-bottom:20px;line-height:1.4}
+  .welcome-card p{margin-bottom:14px;font-size:1rem}
+  .welcome-highlight{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);padding:18px 22px;border-radius:var(--radius-sm);border-left:4px solid var(--primary);margin:22px 0;font-weight:500}
+
+  .quiz-page{padding:16px 0;gap:16px;flex:1}
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--card);padding:14px 20px;border-radius:var(--radius-sm);box-shadow:var(--shadow);border:1px solid var(--border)}
+  .quiz-top h2{font-family:'Nunito',sans-serif;font-size:1.15rem;font-weight:700;color:var(--heading)}
+  .progress-wrap{display:flex;align-items:center;gap:10px}
+  .progress-track{width:140px;height:8px;background:#E5E7EB;border-radius:50px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),#818CF8);border-radius:50px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1)}
+  .progress-label{font-size:0.82rem;font-weight:700;color:var(--primary);white-space:nowrap}
+  .dots-row{display:flex;gap:8px;justify-content:center;padding:4px 0}
+  .dot{width:14px;height:14px;border-radius:50%;background:#E5E7EB;border:2px solid transparent;transition:var(--transition)}
+  .dot.cur{background:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px rgba(74,108,247,0.2)}
+  .dot.done{background:var(--success);border-color:var(--success)}
+  .dot.fail{background:var(--error);border-color:var(--error)}
+
+  .quiz-card{background:var(--card);border-radius:var(--radius);padding:36px;box-shadow:var(--shadow-lg);border:1px solid var(--border);flex:1}
+  .q-label{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#FEF3C7,#FDE68A);color:#92400E;font-size:0.78rem;font-weight:700;padding:6px 14px;border-radius:50px;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.5px}
+  .q-label svg{width:14px;height:14px;fill:#92400E}
+  .q-text{font-size:1.02rem;line-height:1.8;color:var(--text);margin-bottom:28px;padding:22px;background:#FAFBFD;border-radius:var(--radius-sm);border:1px solid var(--border);border-left:4px solid var(--heading);font-weight:450}
+  .opt-label{font-size:0.88rem;font-weight:600;color:var(--text-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+  .opt-label svg{width:16px;height:16px;fill:var(--text-muted)}
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{display:flex;align-items:flex-start;gap:14px;padding:20px 22px;border-radius:var(--radius-sm);border:2px solid var(--border);cursor:pointer;transition:var(--transition);background:#FAFBFD;position:relative}
+  .opt:hover:not(.locked){border-color:var(--primary);background:#EFF6FF;transform:translateX(4px)}
+  .opt.picked{border-color:var(--primary);background:#EFF6FF;box-shadow:0 0 0 4px rgba(74,108,247,0.12)}
+  .opt.is-correct{border-color:var(--success)!important;background:var(--success-light)!important;box-shadow:0 0 0 4px rgba(16,185,129,0.12)!important}
+  .opt.is-wrong{border-color:var(--error)!important;background:var(--error-light)!important;box-shadow:0 0 0 4px rgba(239,68,68,0.12)!important}
+  .opt.locked{cursor:default;opacity:0.55}
+  .opt.locked.is-wrong{opacity:1}
+  .opt-circle{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:2.5px solid #CBD5E0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:var(--transition);font-size:14px;font-weight:700}
+  .opt.picked .opt-circle{border-color:var(--primary);background:var(--primary)}
+  .opt.picked .opt-circle::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+  .opt.is-correct .opt-circle{border-color:var(--success);background:var(--success);color:#fff}
+  .opt.is-correct .opt-circle::after{content:'✓'}
+  .opt.is-wrong .opt-circle{border-color:var(--error);background:var(--error);color:#fff}
+  .opt.is-wrong .opt-circle::after{content:'✕'}
+  .opt-text{font-size:0.96rem;line-height:1.68;color:var(--text)}
+
+  .quiz-actions{display:flex;justify-content:center;margin-top:24px;gap:12px;flex-wrap:wrap}
+  .feedback{margin-top:20px;padding:22px 26px;border-radius:var(--radius-sm);animation:fadeUp 0.45s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .feedback.ok{background:var(--success-light);border:1px solid #A7F3D0;color:var(--success-dark)}
+  .feedback.no{background:var(--error-light);border:1px solid #FECACA;color:var(--error-dark)}
+  .feedback h4{font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .feedback p{font-size:0.93rem;line-height:1.65}
+
+  .result-page{justify-content:center;align-items:center;padding:30px 0;gap:24px;text-align:center;flex:1}
+  .result-card{background:var(--card);border-radius:var(--radius);padding:44px 38px;box-shadow:var(--shadow-lg);max-width:760px;width:100%;border:1px solid var(--border);position:relative;overflow:hidden}
+  .result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--success),var(--primary),var(--warning),var(--success));background-size:200% 100%;animation:gradientMove 3s linear infinite}
+  .result-emblem{width:96px;height:96px;margin:0 auto 22px;background:linear-gradient(135deg,var(--success),#34D399);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 36px rgba(16,185,129,0.3);animation:popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275)}
+  @keyframes popIn{0%{transform:scale(0) rotate(-180deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .result-emblem svg{width:48px;height:48px;fill:#fff}
+  .result-card h2{font-family:'Nunito',sans-serif;font-size:1.55rem;font-weight:900;color:var(--heading);margin-bottom:20px;line-height:1.35}
+  .result-card>p{margin-bottom:14px;font-size:1rem;line-height:1.75}
+
+  .summary-box{background:#FAFBFD;border-radius:var(--radius-sm);border:1px solid var(--border);padding:28px 30px;margin:20px 0;text-align:left}
+  .summary-box h3{font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:700;color:var(--heading);margin-bottom:16px}
+  .summary-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .summary-item:last-child{border-bottom:none;padding-bottom:0}
+  .summary-num{flex-shrink:0;width:28px;height:28px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:700;margin-top:2px}
+  .summary-item-text{font-size:0.95rem;line-height:1.65;color:var(--text)}
+  .summary-item-text strong{color:var(--heading)}
+
+  .key-idea{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);padding:20px 24px;border-radius:var(--radius-sm);border-left:4px solid var(--primary);margin:24px 0;text-align:left}
+  .key-idea strong{color:var(--heading)}
+
+  .result-hl{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);padding:20px 24px;border-radius:var(--radius-sm);border-left:4px solid var(--success);margin:22px 0;text-align:left}
+  .result-hl strong{color:var(--success-dark)}
+
+  .result-closing{font-weight:800;color:var(--heading);font-size:1.1rem;margin-top:10px}
+
+  .confetti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1000;overflow:hidden}
+  .confetti-piece{position:absolute;border-radius:2px;animation:confettiFall 3s ease-in forwards}
+  @keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+  @media(max-width:768px){
+    .container{padding:16px 12px 32px}
+    .welcome-card,.quiz-card,.result-card{padding:24px 18px}
+    .btn{padding:14px 28px;font-size:0.95rem}
+    .progress-track{width:100px}
+    .quiz-top{flex-direction:column;align-items:flex-start}
+    .q-text{padding:16px}
+    .opt{padding:16px 18px}
+    .summary-box{padding:20px 18px}
+  }
+  @media(max-width:480px){
+    .welcome-card,.quiz-card,.result-card{padding:20px 14px}
+    .title-page h1{font-size:1.25rem}
+    .opt{padding:14px 14px;gap:10px}
+    .summary-item{flex-direction:column;gap:6px}
+    .summary-num{margin-top:0}
+  }
+</style>
+</head>
+<body>
+<div class="bg-decor bg-decor-1"></div>
+<div class="bg-decor bg-decor-2"></div>
+<div class="bg-decor bg-decor-3"></div>
+<div class="container">
+
+  <div class="page title-page" id="pg-title">
+    <div class="title-emblem"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+    <h1>Роль психического развития в&nbsp;дошкольном возрасте в&nbsp;формировании основ учебной деятельности в&nbsp;период школьного обучения</h1>
+    <p class="title-subtitle">Интерактивный тренажёр по возрастной психологии</p>
+    <div class="badge"><div class="badge-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><span><strong>Специальность:</strong> 44.02.02 Преподавание в начальных классах</span></div>
+    <button class="btn btn-primary" onclick="go('pg-welcome')">Начать работу <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+  </div>
+
+  <div class="page welcome-page" id="pg-welcome">
+    <div class="welcome-card">
+      <h2>Уважаемые будущие учителя начальных классов!</h2>
+      <p>Вы уже знаете, что дошкольный возраст — это фундамент, на котором строится вся последующая учебная деятельность. То, что не сложилось у ребёнка в 3–7 лет, обязательно даст о себе знать в первом классе.</p>
+      <p>Работая с младшими школьниками, мы должны понимать: некоторые проблемы в формировании основ учебной деятельности кроются ещё в дошкольном возрасте. Наш тренажёр поможет вам научиться видеть эти связи.</p>
+      <div class="welcome-highlight">Впереди <strong>7 заданий</strong>. В каждом задании описана проблема, которая не была решена в дошкольном возрасте. Вам нужно выбрать одно правильное последствие для учебной деятельности в младшей школе.</div>
+      <p style="font-weight:700;color:var(--heading)">Желаем успеха!</p>
+    </div>
+    <button class="btn btn-primary" onclick="beginQuiz()">Перейти к заданиям <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>
+  </div>
+
+  <div class="page quiz-page" id="pg-quiz">
+    <div class="quiz-top">
+      <h2 id="q-title">Задание 1 из 7</h2>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="q-prog" style="width:14.28%"></div></div>
+        <span class="progress-label" id="q-prog-label">1 / 7</span>
+      </div>
+    </div>
+    <div class="dots-row" id="q-dots">
+      <div class="dot cur"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="quiz-card">
+      <div class="q-label"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Проблема в дошкольном возрасте</div>
+      <div class="q-text" id="q-problem"></div>
+      <div class="opt-label"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg> Выберите последствие для учебной деятельности в младшей школе:</div>
+      <div class="opts" id="q-opts"></div>
+      <div class="quiz-actions" id="q-acts">
+        <button class="btn btn-primary" id="q-check" onclick="doCheck()" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Проверить</button>
+      </div>
+      <div id="q-feedback"></div>
+    </div>
+  </div>
+
+  <div class="page result-page" id="pg-result">
+    <div class="result-card">
+      <div class="result-emblem"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+      <h2>Отлично! Вы прошли все 7 заданий.</h2>
+      <p>Теперь вы лучше понимаете, как проблемы дошкольного возраста влияют на учебную деятельность младшего школьника.</p>
+
+      <div class="summary-box">
+        <h3>🔑 Главные выводы</h3>
+        <div class="summary-item"><div class="summary-num">1</div><div class="summary-item-text"><strong>Сюжетно-ролевая игра</strong> — основа понимания школьных правил. Ребёнок, не научившийся играть по правилам, не понимает, зачем поднимать руку, ждать очереди и слушать учителя.</div></div>
+        <div class="summary-item"><div class="summary-num">2</div><div class="summary-item-text"><strong>Произвольное внимание</strong> — основа учебной сосредоточенности. Без него ребёнок не может работать с материалом, который не вызывает немедленного интереса.</div></div>
+        <div class="summary-item"><div class="summary-num">3</div><div class="summary-item-text"><strong>Иерархия мотивов</strong> — основа учебной дисциплины. Умение отложить «хочу сейчас» ради «надо потом» позволяет ребёнку делать уроки и работать на уроке, даже когда хочется играть.</div></div>
+        <div class="summary-item"><div class="summary-num">4</div><div class="summary-item-text"><strong>Развитие мышления</strong> — основа решения учебных задач. Застревание на наглядно-действенном уровне не позволяет ребёнку решать задачи в уме.</div></div>
+        <div class="summary-item"><div class="summary-num">5</div><div class="summary-item-text"><strong>Общение со сверстниками</strong> — основа сотрудничества. Неумение договариваться в дошкольном возрасте приводит к конфликтам в парной и групповой работе.</div></div>
+        <div class="summary-item"><div class="summary-num">6</div><div class="summary-item-text"><strong>Нравственное развитие</strong> — основа справедливых оценок. Неспособность различать случайную ошибку и умысел порождает обиды и несправедливое оценивание окружающих.</div></div>
+        <div class="summary-item"><div class="summary-num">7</div><div class="summary-item-text"><strong>Самосознание и самооценка</strong> — основа отношения к отметкам. Завышенная самооценка мешает ребёнку воспринимать оценку работы отдельно от оценки своей личности.</div></div>
+      </div>
+
+      <div class="key-idea">
+        <strong>Ключевая идея:</strong> каждая сфера психического развития дошкольника — игра, внимание, мышление, мотивация, общение, нравственность, самосознание — закладывает фундамент для конкретной стороны учебной деятельности младшего школьника. Ни одна из них не может быть упущена без последствий.
+      </div>
+
+      <div class="result-hl">
+        <strong>Ваш следующий шаг:</strong><br><br>
+        Вернитесь к рабочему листу и заполните задание 3 (таблицу соответствий) с учётом того, как вы отвечали в тренажёре. Если вы где-то ошибались и читали пояснения — обязательно скорректируйте свои ответы в рабочем листе.
+      </div>
+
+      <p style="font-weight:500">Помните: глубокое понимание возрастной психологии — основа профессиональной компетентности учителя начальных классов.</p>
+      <p class="result-closing">Спасибо за работу!</p>
+    </div>
+    <button class="btn btn-outline" onclick="restart()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg> Пройти тренажёр заново</button>
+  </div>
+
+</div>
+<script>
+const DATA=[
+  {p:'Ребёнок не овладел сюжетно-ролевой игрой в её развёрнутой форме: не научился принимать на себя роль, действовать по правилам, удерживать воображаемую ситуацию и подчинять своё поведение игровому замыслу.',o:['Ребёнок оказывается неспособным к целенаправленному сосредоточению на учебном материале, который не вызывает у него немедленного интереса.','Ребёнок не понимает, зачем нужно подчиняться школьным правилам (поднимать руку, ждать очереди, слушать учителя). Учебную задачу он воспринимает как бессмысленное требование, а не как осмысленное действие.','Ребёнок не может решать учебные задачи без опоры на реальные предметы.'],c:1,e:'Неверно. Обратите внимание: именно сюжетно-ролевая игра учит ребёнка подчиняться правилам и действовать в рамках принятой роли. Без этого младший школьник не понимает смысла школьных правил. Вернитесь к тексту учебника о значении игры.'},
+  {p:'Ребёнок не прошёл путь от непроизвольного внимания к произвольному: он не научился сосредотачиваться на неинтересном для него деле, даже если это предлагалось в игровой форме.',o:['Ребёнок не может решать учебные задачи без опоры на реальные предметы.','Ребёнок не может работать в паре или группе на уроке.','Ребёнок оказывается неспособным к целенаправленному сосредоточению на учебном материале, который не вызывает у него немедленного интереса.'],c:2,e:'Неверно. В данном случае речь идёт именно о внимании. Если ребёнок не научился произвольно сосредотачиваться в дошкольном возрасте, то в школе он будет быстро отвлекаться на всё, что не вызывает интереса. Вернитесь к разделу о внимании в учебнике.'},
+  {p:'У ребёнка не сложилась иерархия мотивов: он не научился отказываться от сиюминутного привлекательного желания ради более важного, отсроченного результата (похвалы, уважения, выполнения обещания).',o:['Ребёнок не может заставить себя делать домашнее задание или работать на уроке, когда ему хочется играть или отдыхать. Любые обещания («сделаю потом») оказываются пустыми.','Ребёнок не может удерживать инструкцию учителя на протяжении всего урока.','Ребёнок несправедливо оценивает действия одноклассников.'],c:0,e:'Неверно. Проблема здесь — в несформированности иерархии мотивов. Ребёнок не может подчинить «хочу сейчас» более важному «надо ради будущего». Именно поэтому он не делает уроки, когда хочется играть. Вернитесь к «эффекту горькой конфеты» в учебнике.'},
+  {p:'Ребёнок не продвинулся дальше наглядно-действенного мышления: он не освоил наглядно-образное мышление (решение задач в уме, оперирование образами), а предпосылки словесно-логического мышления у него не сформировались.',o:['Ребёнок не может заставить себя делать домашнее задание.','Ребёнок не может решать учебные задачи без опоры на реальные предметы (пальцы, палочки, счётный материал).','Ребёнок быстро отвлекается на любой внешний стимул.'],c:1,e:'Неверно. Застревание на наглядно-действенном мышлении означает, что ребёнок мыслит только через практические действия с предметами. В школе он не сможет решать задачи в уме. Вернитесь к разделу о развитии мышления в дошкольном возрасте.'},
+  {p:'Ребёнок не прошёл нормальные этапы развития общения со сверстниками: он остался на уровне, где сверстник воспринимается только как конкурент или не замечается вовсе. Ребёнок не научился понимать чувства другого, договариваться и устанавливать устойчивые дружеские связи.',o:['Ребёнок не понимает, зачем подчиняться школьным правилам.','Ребёнок не может работать в паре или группе на уроке. Он либо игнорирует партнёра, либо вступает с ним в конфликт.','Ребёнок не может удерживать внимание на уроке.'],c:1,e:'Неверно. Неразвитое общение со сверстниками в дошкольном возрасте приводит к неумению работать в паре или группе в школе. Вернитесь к разделу об общении со сверстниками в учебнике.'},
+  {p:'Ребёнок остался на стадии нравственного реализма: он оценивает поступок только по его последствиям (кто больше навредил — тот хуже), а не по намерениям человека. Он не научился различать случайную ошибку и специальный умысел.',o:['Ребёнок несправедливо оценивает действия одноклассников и замечания учителя. Он искренне обижается: «Я нечаянно, почему меня ругают?»','Ребёнок не может заставить себя делать уроки.','Ребёнок не может работать в группе.'],c:0,e:'Неверно. Нравственный реализм — это оценка только по последствиям. Такой ребёнок не различает случайную ошибку и намеренный поступок. Это приводит к несправедливым оценкам в школе. Вернитесь к разделу о моральном развитии по Пиаже.'},
+  {p:'У ребёнка не сформировалось адекватное самосознание: он не научился видеть себя со стороны, не различал «какой я есть на самом деле» и «каким я хочу быть». Самооценка осталась завышенной и недифференцированной (ребёнок всегда считает себя самым лучшим).',o:['Ребёнок оказывается не готов к системе школьных отметок. Любая двойка или замечание воспринимается им не как оценка конкретной работы, а как оценка всей его личности («я плохой»).','Ребёнок не может работать в паре.','Ребёнок не понимает школьных правил.'],c:0,e:'Неверно. Несформированное самосознание и завышенная самооценка мешают ребёнку адекватно воспринимать школьные отметки. Он не отделяет оценку работы от оценки себя. Вернитесь к разделу о самооценке дошкольника.'}
+];
+
+var curIdx=0,sel=-1,okCount=0,noCount=0,dotStates=[];
+
+function go(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('visible')});
+  setTimeout(function(){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+    var t=document.getElementById(id);t.classList.add('active');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){t.classList.add('visible')})});
+  },320);
+}
+
+function refreshDots(){
+  var ds=document.querySelectorAll('#q-dots .dot');
+  ds.forEach(function(d,i){d.className='dot';if(i<curIdx)d.classList.add(dotStates[i]==='ok'?'done':'fail');else if(i===curIdx)d.classList.add('cur')});
+}
+
+function beginQuiz(){
+  curIdx=0;sel=-1;okCount=0;noCount=0;
+  dotStates=new Array(7).fill('pending');
+  loadQ();
+  go('pg-quiz');
+}
+
+function loadQ(){
+  var d=DATA[curIdx];sel=-1;
+  document.getElementById('q-title').textContent='Задание '+(curIdx+1)+' из 7';
+  document.getElementById('q-prog-label').textContent=(curIdx+1)+' / 7';
+  document.getElementById('q-prog').style.width=((curIdx+1)/7*100)+'%';
+  refreshDots();
+  document.getElementById('q-problem').textContent=d.p;
+  var box=document.getElementById('q-opts');box.innerHTML='';
+  d.o.forEach(function(txt,i){
+    var div=document.createElement('div');div.className='opt';
+    div.innerHTML='<div class="opt-circle"></div><div class="opt-text">'+txt+'</div>';
+    div.addEventListener('click',function(){pick(i)});box.appendChild(div);
+  });
+  document.getElementById('q-acts').innerHTML='<button class="btn btn-primary" id="q-check" onclick="doCheck()" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Проверить</button>';
+  document.getElementById('q-feedback').innerHTML='';
+}
+
+function pick(i){
+  if(document.querySelector('.opt.locked'))return;
+  sel=i;
+  document.querySelectorAll('.opt').forEach(function(o,j){o.classList.toggle('picked',j===i)});
+  document.getElementById('q-check').disabled=false;
+}
+
+function doCheck(){
+  var d=DATA[curIdx];
+  var opts=document.querySelectorAll('.opt');
+  opts.forEach(function(o){o.classList.add('locked');o.style.pointerEvents='none'});
+  var acts=document.getElementById('q-acts');
+  var fb=document.getElementById('q-feedback');
+
+  if(sel===d.c){
+    opts.forEach(function(o,j){if(j===d.c)o.classList.add('is-correct')});
+    okCount++;dotStates[curIdx]='ok';
+    fb.innerHTML='<div class="feedback ok"><h4>✓ Верно!</h4><p>Отлично! Вы правильно определили связь между проблемой дошкольного возраста и её последствием для учебной деятельности.</p></div>';
+    if(curIdx>=DATA.length-1){
+      acts.innerHTML='<button class="btn btn-success" onclick="showResult()">Посмотреть результат <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>';
+    }else{
+      acts.innerHTML='<button class="btn btn-success" onclick="goNext()">Далее <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></button>';
+    }
+  }else{
+    opts.forEach(function(o,j){if(j===sel)o.classList.add('is-wrong')});
+    noCount++;dotStates[curIdx]='fail';
+    fb.innerHTML='<div class="feedback no"><h4>✕ Неверно</h4><p>'+d.e+'</p></div>';
+    acts.innerHTML='<button class="btn btn-retry" onclick="doRetry()">Решить ещё раз</button>';
+  }
+  refreshDots();
+}
+
+function goNext(){curIdx++;loadQ()}
+function doRetry(){loadQ()}
+
+function showResult(){
+  go('pg-result');
+  setTimeout(function(){spawnConfetti()},400);
+}
+
+function restart(){go('pg-title')}
+
+function spawnConfetti(){
+  var c=document.createElement('div');c.className='confetti';document.body.appendChild(c);
+  var cols=['#4A6CF7','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899','#06B6D4'];
+  for(var i=0;i<60;i++){
+    var p=document.createElement('div');p.className='confetti-piece';
+    p.style.left=Math.random()*100+'%';p.style.background=cols[Math.floor(Math.random()*cols.length)];
+    p.style.animationDelay=Math.random()*2+'s';p.style.animationDuration=(2+Math.random()*2)+'s';
+    p.style.width=(6+Math.random()*8)+'px';p.style.height=(6+Math.random()*8)+'px';
+    p.style.borderRadius=Math.random()>0.5?'50%':'2px';c.appendChild(p);
+  }
+  setTimeout(function(){c.remove()},5000);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var tp=document.getElementById('pg-title');tp.classList.add('active');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){tp.classList.add('visible')})});
+});
+</script>
+</body>
+</html>
+
